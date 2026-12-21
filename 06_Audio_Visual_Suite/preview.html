@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBSCURA — Interactive Audio & Cinematic Effects Preview</title>
+<link rel="icon" type="image/png" href="./assets/obscura_logo.png">
+<link rel="stylesheet" href="./css/obscura-fx.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse 80% 55% at 50% 0%, #132134 0%, #09111D 52%, #050911 100%);
+    color: var(--ob-text);
+    font-family: var(--ob-font-ar);
+    line-height: 1.65;
+    padding-bottom: 84px;
+  }
+
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 28px 22px; }
+
+  /* Header */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 16px;
+    border: 1px solid rgba(214, 172, 102, 0.32);
+    background: linear-gradient(135deg, rgba(17, 29, 43, 0.92) 0%, rgba(9, 17, 29, 0.96) 100%);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    margin-bottom: 26px;
+  }
+  .hero-brand { display: flex; align-items: center; gap: 18px; }
+  .hero-brand img { width: 78px; height: auto; filter: drop-shadow(0 0 14px rgba(214, 172, 102, 0.3)); }
+  .hero-title { font-size: 1.55rem; font-weight: 700; color: var(--ob-text); }
+  .hero-sub { font-size: 0.92rem; color: var(--ob-muted); margin-top: 3px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid rgba(214, 172, 102, 0.42);
+    background: rgba(214, 172, 102, 0.10);
+    color: var(--ob-accent-hover);
+  }
+  .pill--ok { border-color: rgba(121, 203, 168, 0.5); background: rgba(121, 203, 168, 0.12); color: #79CBA8; }
+
+  /* Sticky Audio Control System (Category 3) */
+  .mixer-card {
+    position: sticky;
+    top: 12px;
+    z-index: 400;
+    background: rgba(13, 23, 36, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(214, 172, 102, 0.45);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  }
+  .mixer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .mixer-title { font-size: 1.05rem; font-weight: 700; color: var(--ob-accent-hover); }
+  .mixer-status { font-size: 0.84rem; color: var(--ob-muted); }
+  .mixer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    align-items: center;
+  }
+  .slider-group {
+    background: rgba(27, 43, 55, 0.55);
+    border: 1px solid rgba(52, 68, 84, 0.8);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--ob-text);
+    margin-bottom: 6px;
+  }
+  .slider-label span:last-child { color: var(--ob-accent-hover); font-weight: 700; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #D6AC66;
+    cursor: pointer;
+  }
+
+  /* Section Headings */
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid rgba(214, 172, 102, 0.28);
+    padding-bottom: 10px;
+    margin: 34px 0 18px;
+  }
+  .cat-header h2 { font-size: 1.32rem; color: var(--ob-accent-hover); }
+  .cat-tag {
+    font-family: var(--ob-font-serif);
+    font-size: 0.78rem;
+    letter-spacing: 2.5px;
+    color: var(--ob-muted);
+    text-transform: uppercase;
+  }
+
+  /* Grid Cards */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: rgba(17, 29, 43, 0.88);
+    border: 1px solid var(--ob-border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+  .card-wide { grid-column: 1 / -1; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card h3 { font-size: 1.08rem; color: var(--ob-text); }
+  .card p { font-size: 0.9rem; color: var(--ob-muted); }
+  .type-badge {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    border: 1px solid rgba(124, 185, 222, 0.45);
+    background: rgba(124, 185, 222, 0.12);
+    color: #9AD0EE;
+  }
+  .type-badge--va {
+    border-color: rgba(214, 172, 102, 0.55);
+    background: rgba(214, 172, 102, 0.14);
+    color: #F1D292;
+  }
+
+  /* Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ob-btn, .ob-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-family: var(--ob-font-ar);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease, background 180ms ease, border-color 180ms ease;
+  }
+  .ob-btn {
+    background: var(--ob-surface-raised);
+    border: 1px solid var(--ob-border);
+    color: var(--ob-text);
+  }
+  .ob-btn:hover { background: #233747; border-color: var(--ob-accent); }
+  .ob-btn:active { transform: scale(0.98); }
+  .ob-btn.is-active {
+    background: rgba(214, 172, 102, 0.22);
+    border-color: var(--ob-accent-hover);
+    color: #FFF0CC;
+    box-shadow: 0 0 16px rgba(214, 172, 102, 0.22);
+  }
+  .ob-btn-primary {
+    background: var(--ob-accent);
+    border: 1px solid var(--ob-accent-hover);
+    color: #09111D;
+  }
+  .ob-btn-primary:hover { background: var(--ob-accent-hover); }
+  .ob-btn-danger {
+    background: rgba(231, 124, 128, 0.16);
+    border: 1px solid rgba(231, 124, 128, 0.55);
+    color: #F4A6A9;
+  }
+  .ob-btn-danger.is-active {
+    background: #E77C80;
+    color: #09111D;
+  }
+
+  .desk-preview-box { height: 260px; }
+  .stage-caption {
+    position: absolute;
+    bottom: 14px;
+    inset-inline: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(9, 17, 29, 0.78);
+    border: 1px solid rgba(214, 172, 102, 0.3);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    color: var(--ob-text);
+  }
+
+  .log-bar {
+    margin-top: 26px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: rgba(11, 19, 30, 0.9);
+    border: 1px solid rgba(52, 68, 84, 0.7);
+    font-size: 0.86rem;
+    color: var(--ob-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .log-bar strong { color: var(--ob-accent-hover); }
+  @media (max-width: 680px) {
+    .mixer-card { position: static; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-brand">
+      <img src="./assets/obscura_logo.png" alt="OBSCURA">
+      <div>
+        <div class="hero-title">OBSCURA — معاينة نظام الصوت والمؤثرات السينمائية</div>
+        <div class="hero-sub">بيئة اختبار محلية مستقلة بالكامل (بدون تعديل كود الموقع وبدون رفع على GitHub)</div>
+      </div>
+    </div>
+    <div class="hero-pills">
+      <span class="pill">Hybrid Experience</span>
+      <span class="pill">Balanced Intensity</span>
+      <span class="pill pill--ok">Local Standalone Preview</span>
+    </div>
+  </header>
+
+  <!-- CATEGORY 3: UNIFIED AUDIO CONTROL SYSTEM -->
+  <section class="mixer-card" aria-label="Audio Control System">
+    <div class="mixer-head">
+      <div>
+        <div class="mixer-title">🎛️ نظام التحكم الموحد في الصوت (Audio Control System)</div>
+        <div class="mixer-status" id="audioStatus">جاهز — اضغط أي زر لبدء الصوت (متوافق مع قيود Autoplay، والإعدادات محفوظة تلقائياً في localStorage)</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ob-btn ob-btn-danger" id="btnMuteAll">🔇 كتم الكل (Mute All)</button>
+        <button type="button" class="ob-btn" id="btnStopAll">⏹️ إيقاف الموسيقى والأجواء</button>
+      </div>
+    </div>
+    <div class="mixer-grid">
+      <div class="slider-group">
+        <div class="slider-label"><span>الصوت العام (Master)</span><span id="valMaster">85%</span></div>
+        <input type="range" id="rngMaster" min="0" max="100" value="85">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>الموسيقى الخلفية (BGM)</span><span id="valBgm">45%</span></div>
+        <input type="range" id="rngBgm" min="0" max="100" value="45">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>المؤثرات الصوتية (SFX)</span><span id="valSfx">78%</span></div>
+        <input type="range" id="rngSfx" min="0" max="100" value="78">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>صوت أمين الأرشيف (Voice)</span><span id="valVoice">90%</span></div>
+        <input type="range" id="rngVoice" min="0" max="100" value="90">
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FIRST CATEGORY: AUDIO ONLY ==================== -->
+  <div class="cat-header">
+    <h2>القسم الأول — مؤثرات صوتية فقط (AUDIO ONLY)</h2>
+    <span class="cat-tag">No Unnecessary Video • Lightweight MP3 Loops & SFX</span>
+  </div>
+
+  <div class="grid">
+    <!-- 1. Rain Ambient Sound -->
+    <article class="card">
+      <div class="card-head">
+        <h3>1. صوت المطر والأجواء (Rain Ambient)</h3>
+        <span class="type-badge">AUDIO LOOP</span>
+      </div>
+      <p>مطر هادئ خارج مكتب المحقق مع رياح خفيفة اختيارية — Seamless Loop بدون انقطاع مع Fade In / Fade Out ناعم.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn" id="btnRain">🌧️ تشغيل المطر (Fade In)</button>
+        <button type="button" class="ob-btn" id="btnWind">🌬️ رياح ليلية خفيفة</button>
+      </div>
+    </article>
+
+    <!-- 2. Paper Turning Sound (6 distinct) -->
+    <article class="card">
+      <div class="card-head">
+        <h3>2. مؤثرات الأوراق والملفات (6 أصوات مميزة)</h3>
+        <span class="type-badge">6 SFX FILES</span>
+      </div>
+      <p>كل حركة ورقية لها صوتها الواقعي المستقل (والحركة البصرية تُنفذ بالكود بدون فيديو).</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn" data-sfx="paper_turn_page">📄 تقليب صفحة</button>
+        <button type="button" class="ob-btn" data-sfx="paper_open_folder">📂 فتح ملف قديم</button>
+        <button type="button" class="ob-btn" data-sfx="paper_pull_sheet">📑 إخراج ورقة من ملف</button>
+        <button type="button" class="ob-btn" data-sfx="paper_place_desk">🪵 وضع ورقة على المكتب</button>
+        <button type="button" class="ob-btn" data-sfx="paper_slide_stack">📚 سحب ورقة من مجموعة</button>
+        <button type="button" class="ob-btn" data-sfx="paper_close_folder">📁 إغلاق الملف</button>
+      </div>
+    </article>
+
+    <!-- 3. Detective / Archivist Voice -->
+    <article class="card">
+      <div class="card-head">
+        <h3>3. صوت أمين الأرشيف (Character Voice)</h3>
+        <span class="type-badge">MALE VOICE OVER</span>
+      </div>
+      <p>صوت رجالي عميق وهادئ على قناة مستقلة (يخفض الموسيقى تلقائياً أثناء الحديث ويمكن كتمه بشكل منفصل).</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn" data-voice="archivist_early">🎙️ «كنت أتوقع وصولك مبكراً.»</button>
+        <button type="button" class="ob-btn" data-voice="archivist_trust">🎙️ «لا تثق بكل ما تقرأه.»</button>
+        <button type="button" class="ob-btn" data-voice="archivist_mismatch">🎙️ «هناك شيء لا يتطابق في هذا الملف.»</button>
+        <button type="button" class="ob-btn" data-voice="archivist_hidden_truth">🎙️ «أحياناً، تكون الحقيقة مخفية أمام عينيك.»</button>
+      </div>
+    </article>
+
+    <!-- 4. Background Music (5 Moods) -->
+    <article class="card">
+      <div class="card-head">
+        <h3>4. الموسيقى الخلفية حسب المرحلة (5 أجواء)</h3>
+        <span class="type-badge">SINGLE BGM + FADE</span>
+      </div>
+      <p>تنقّل بين أجواء اللعبة — يتم تشغيل مسار واحد فقط مع Fade انتقال سلس بين كل موسيقى والأخرى.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn" data-bgm="ambient_mystery">🕯️ Ambient Mystery (المكتب)</button>
+        <button type="button" class="ob-btn" data-bgm="investigation_tension">🔍 Investigation Tension (التحقيق)</button>
+        <button type="button" class="ob-btn" data-bgm="discovery">✨ Discovery (اكتشاف معلومة)</button>
+        <button type="button" class="ob-btn" data-bgm="suspense">⏳ Suspense (الاقتراب من الحل)</button>
+        <button type="button" class="ob-btn" data-bgm="completion">🏆 Completion (إنهاء القضية)</button>
+      </div>
+    </article>
+
+    <!-- 5. Sound of Discovery -->
+    <article class="card">
+      <div class="card-head">
+        <h3>5. صوت اكتشاف الدليل (Discovery SFX)</h3>
+        <span class="type-badge">2 TIER SFX</span>
+      </div>
+      <p>صوت ذهبي متزن غير حاد يختلف بين الدليل العادي والدليل المهم (مع حماية Anti-Spam ضد التكرار السريع).</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn" data-sfx="discovery_normal">🔹 دليل عادي (Normal Clue)</button>
+        <button type="button" class="ob-btn" data-sfx="discovery_important">🌟 دليل مهم (Important Clue)</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- ==================== SECOND CATEGORY: VIDEO + AUDIO ==================== -->
+  <div class="cat-header">
+    <h2>القسم الثاني — مشاهد بصرية متحركة مع الصوت (VIDEO + AUDIO)</h2>
+    <span class="cat-tag">CSS/JS Animations + Synced Audio • Real Video Only Where Needed</span>
+  </div>
+
+  <div class="grid">
+    <!-- 1. Flickering Desk Lamp -->
+    <article class="card">
+      <div class="card-head">
+        <h3>1. ومضة إضاءة المكتب (Flickering Desk Lamp)</h3>
+        <span class="type-badge type-badge--va">CSS + SFX</span>
+      </div>
+      <div class="ob-desk-stage desk-preview-box" id="deskLampStage">
+        <img class="ob-desk-stage__img" src="./assets/desk_bg.jpg" alt="Detective Desk">
+        <div class="ob-desk-stage__lamp-glow"></div>
+        <div class="stage-caption">
+          <span>مكتب المحقق — إضاءة هادئة متزنة</span>
+          <span id="lampCooldownHint" style="color:var(--ob-accent-hover)">جاهز للوميض</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnLampFlicker">💡 تشغيل ومضة المصباح + صوت كهربائي خافت</button>
+      </div>
+    </article>
+
+    <!-- 2. Gradual Text Appearance -->
+    <article class="card">
+      <div class="card-head">
+        <h3>2. ظهور الكتابة تدريجياً (Gradual Secret Text)</h3>
+        <span class="type-badge type-badge--va">JS TYPING + SFX</span>
+      </div>
+      <div class="ob-secret-doc">
+        <div class="ob-secret-doc__meta">CLASSIFIED DISPATCH — OBS-001</div>
+        <div class="ob-secret-doc__body" id="secretTextTarget">اضغط «بدء الكتابة» لتجربة الظهور التدريجي مع نقرات الآلة الكاتبة المتقطعة وصوت الورق عند الاكتمال.</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnStartTyping">⌨️ بدء الكتابة التدريجية</button>
+        <button type="button" class="ob-btn" id="btnSkipTyping">⏭️ تخطي الحركة (Skip)</button>
+      </div>
+    </article>
+
+    <!-- 3. Evidence Discovery Moment -->
+    <article class="card">
+      <div class="card-head">
+        <h3>3. لحظة اكتشاف دليل مهم (Evidence Discovery)</h3>
+        <span class="type-badge type-badge--va">CSS ZOOM + SFX</span>
+      </div>
+      <p>إبراز الدليل + تقريب تدريجي + إضاءة ذهبية خفيفة + الوصف + صوت الرنين الذهبي المتزامن ثم عودة هادئة.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnDiscoverImportant">🌟 معاينة اكتشاف دليل مهم</button>
+        <button type="button" class="ob-btn" id="btnDiscoverNormal">🔹 معاينة دليل عادي</button>
+      </div>
+    </article>
+
+    <!-- 4. Case Stamp (CASE CLOSED) -->
+    <article class="card">
+      <div class="card-head">
+        <h3>4. ختم إغلاق القضية (Case Stamp)</h3>
+        <span class="type-badge type-badge--va">CSS STAMP + 3 SFX</span>
+      </div>
+      <p>ظهور الملف بالمنتصف + احتكاك الورق + نزول الختم مع اهتزاز خفيف + صوت الختم المطاطي + تأكيد النتيجة.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnCaseStamp">🔖 تشغيل حركة ختم CASE CLOSED</button>
+      </div>
+    </article>
+
+    <!-- 5. Opening Cinematic (Real Video) -->
+    <article class="card">
+      <div class="card-head">
+        <h3>5. مشهد افتتاح القضية (Opening Cinematic)</h3>
+        <span class="type-badge type-badge--va">REAL MP4 + SKIP</span>
+      </div>
+      <p>مشهد سينمائي كامل (16.5 ثانية): مكتب خافت + فتح الدرج + ملف سري + ختم CLASSIFIED + رسالة قديمة + قفل وشعار OBSCURA مع زر Skip.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnOpenCinema">🎬 تشغيل المشهد الافتتاحي (Video)</button>
+      </div>
+    </article>
+
+    <!-- 6. The Archivist Appearance -->
+    <article class="card">
+      <div class="card-head">
+        <h3>6. ظهور أمين الأرشيف (Archivist Appearance)</h3>
+        <span class="type-badge type-badge--va">CINEMATIC + VOICE</span>
+      </div>
+      <p>ظهور غامض بدون كشف الهوية + حركة كاميرا بطيئة + مؤثر الظهور والاختفاء + الصوت الرجالي العميق.</p>
+      <div class="btn-row">
+        <button type="button" class="ob-btn-primary" id="btnArchivistScene1">🕵️ ظهور أمين الأرشيف (مشهد 1)</button>
+        <button type="button" class="ob-btn" id="btnArchivistScene2">🕵️ ظهور أمين الأرشيف (مشهد 2)</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="log-bar">
+    <span>آخر حدث تم اختباره: <strong id="lastEvent">بانتظار أول تفاعل...</strong></span>
+    <span>حالة الحفظ: <strong id="storageState">localStorage مفعل ✓</strong></span>
+  </div>
+</div>
+
+<script src="./js/obscura-audio.js"></script>
+<script src="./js/obscura-effects.js"></script>
+<script>
+  const audio = new ObscuraAudioManager('./audio');
+  const fx = new ObscuraEffectsEngine(audio, '.');
+
+  const logEvent = (msg) => {
+    document.getElementById('lastEvent').textContent = `${msg} (${new Date().toLocaleTimeString('ar-EG')})`;
+  };
+
+  // Sync Mixer UI with AudioManager state
+  const rngMaster = document.getElementById('rngMaster');
+  const rngBgm = document.getElementById('rngBgm');
+  const rngSfx = document.getElementById('rngSfx');
+  const rngVoice = document.getElementById('rngVoice');
+  const btnMuteAll = document.getElementById('btnMuteAll');
+  const btnRain = document.getElementById('btnRain');
+  const btnWind = document.getElementById('btnWind');
+
+  function syncUI(state) {
+    const s = state.settings;
+    rngMaster.value = Math.round(s.master * 100);
+    rngBgm.value = Math.round(s.bgm * 100);
+    rngSfx.value = Math.round(s.sfx * 100);
+    rngVoice.value = Math.round(s.voice * 100);
+    document.getElementById('valMaster').textContent = `${rngMaster.value}%`;
+    document.getElementById('valBgm').textContent = `${rngBgm.value}%`;
+    document.getElementById('valSfx').textContent = `${rngSfx.value}%`;
+    document.getElementById('valVoice').textContent = `${rngVoice.value}%`;
+
+    btnMuteAll.classList.toggle('is-active', s.muted);
+    btnMuteAll.textContent = s.muted ? '🔊 إلغاء الكتم (Unmute)' : '🔇 كتم الكل (Mute All)';
+
+    btnRain.classList.toggle('is-active', state.rainActive);
+    btnRain.textContent = state.rainActive ? '🌧️ إيقاف المطر (Fade Out)' : '🌧️ تشغيل المطر (Fade In)';
+
+    btnWind.classList.toggle('is-active', state.windActive);
+    btnWind.textContent = state.windActive ? '🌬️ إيقاف الرياح (Fade Out)' : '🌬️ رياح ليلية خفيفة';
+
+    document.querySelectorAll('[data-bgm]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.bgm === state.currentBgm);
+    });
+    document.querySelectorAll('[data-voice]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.voice === state.currentVoice);
+    });
+
+    const parts = [];
+    if (s.muted) parts.push('الصوت مكتوم');
+    else {
+      if (state.currentBgm) parts.push(`BGM: ${state.currentBgm}`);
+      if (state.rainActive) parts.push('مطر نشط');
+      if (state.windActive) parts.push('رياح نشطة');
+      if (state.currentVoice) parts.push('أمين الأرشيف يتحدث');
+    }
+    document.getElementById('audioStatus').textContent = parts.length ? parts.join(' • ') : 'جاهز — الإعدادات محفوظة تلقائياً في localStorage';
+  }
+
+  audio.onChange(syncUI);
+  syncUI(audio.getState());
+
+  // Sliders & Mute
+  rngMaster.addEventListener('input', (e) => audio.setVolume('master', e.target.value / 100));
+  rngBgm.addEventListener('input', (e) => audio.setVolume('bgm', e.target.value / 100));
+  rngSfx.addEventListener('input', (e) => audio.setVolume('sfx', e.target.value / 100));
+  rngVoice.addEventListener('input', (e) => audio.setVolume('voice', e.target.value / 100));
+  btnMuteAll.addEventListener('click', () => { audio.toggleMute(); logEvent('تبديل كتم الصوت'); });
+  document.getElementById('btnStopAll').addEventListener('click', () => {
+    audio.stopBGM(650);
+    audio.setAmbient('rain', false, 700);
+    audio.setAmbient('wind', false, 700);
+    audio.stopVoice();
+    logEvent('تم إيقاف الموسيقى والأجواء بـ Fade Out');
+  });
+
+  // Category 1 Controls
+  btnRain.addEventListener('click', () => {
+    const next = !audio.getState().rainActive;
+    audio.setAmbient('rain', next, 1100);
+    logEvent(next ? 'تشغيل صوت المطر (Fade In)' : 'إيقاف صوت المطر (Fade Out)');
+  });
+  btnWind.addEventListener('click', () => {
+    const next = !audio.getState().windActive;
+    audio.setAmbient('wind', next, 1100);
+    logEvent(next ? 'تشغيل الرياح الخفيفة' : 'إيقاف الرياح الخفيفة');
+  });
+
+  document.querySelectorAll('[data-sfx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.playSFX(btn.dataset.sfx);
+      logEvent(`تشغيل مؤثر: ${btn.textContent.trim()}`);
+    });
+  });
+
+  document.querySelectorAll('[data-bgm]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.playBGM(btn.dataset.bgm, 900);
+      logEvent(`تبديل الموسيقى الخلفية إلى: ${btn.dataset.bgm}`);
+    });
+  });
+
+  document.querySelectorAll('[data-voice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.playVoice(btn.dataset.voice);
+      logEvent(`صوت أمين الأرشيف: ${btn.textContent.trim()}`);
+    });
+  });
+
+  // Category 2 Controls
+  const deskStage = document.getElementById('deskLampStage');
+  const lampHint = document.getElementById('lampCooldownHint');
+  document.getElementById('btnLampFlicker').addEventListener('click', () => {
+    const ok = fx.triggerLampFlicker(deskStage, { minCooldownMs: 2200 });
+    if (ok) {
+      lampHint.textContent = 'تومض الإضاءة الآن...';
+      logEvent('وميض مصباح المكتب + صوت كهربائي خافت');
+      setTimeout(() => { lampHint.textContent = 'جاهز للوميض'; }, 2200);
+    } else {
+      lampHint.textContent = 'انتظر ثانية (حماية عدم التكرار المزعج)';
+    }
+  });
+
+  const sampleSecret = 'أيها المحقق...\nلقد وصلتك هذه الوثيقة لسبب لا تعرفه بعد.\nراجع التوقيع في الصفحة الثالثة بدقة؛ فالتاريخ لا يتطابق مع سجل الدخول الرسمي.';
+  let typingCtrl = null;
+  document.getElementById('btnStartTyping').addEventListener('click', () => {
+    typingCtrl = fx.startGradualText(document.getElementById('secretTextTarget'), sampleSecret, {
+      charDelayMs: 44,
+      onComplete: ({ skipped }) => logEvent(skipped ? 'تم تخطي الكتابة التدريجية' : 'اكتملت الرسالة مع صوت الورق'),
+    });
+    logEvent('بدء الكتابة التدريجية مع نقرات الآلة الكاتبة');
+  });
+  document.getElementById('btnSkipTyping').addEventListener('click', () => {
+    if (typingCtrl) typingCtrl.skip();
+  });
+
+  document.getElementById('btnDiscoverImportant').addEventListener('click', () => {
+    fx.showEvidenceDiscovery({ important: true });
+    logEvent('عرض لحظة اكتشاف دليل مهم');
+  });
+  document.getElementById('btnDiscoverNormal').addEventListener('click', () => {
+    fx.showEvidenceDiscovery({
+      title: 'إيصال استلام أرشيفي قديم',
+      description: 'إيصال مؤرخ قبل اختفاء الملف بساعتين، يحمل ختم القسم الداخلي دون توقيع المستلم.',
+      important: false,
+    });
+    logEvent('عرض لحظة اكتشاف دليل عادي');
+  });
+
+  document.getElementById('btnCaseStamp').addEventListener('click', () => {
+    fx.playCaseStamp();
+    logEvent('تشغيل مشهد ختم CASE CLOSED المتزامن');
+  });
+
+  document.getElementById('btnOpenCinema').addEventListener('click', () => {
+    fx.playOpeningCinematic();
+    logEvent('تشغيل المشهد الافتتاحي السينمائي (16.5s)');
+  });
+
+  document.getElementById('btnArchivistScene1').addEventListener('click', () => {
+    fx.showArchivist({ message: '«كنت أتوقع وصولك مبكراً.»', voiceKey: 'archivist_early' });
+    logEvent('ظهور أمين الأرشيف — المشهد الأول');
+  });
+  document.getElementById('btnArchivistScene2').addEventListener('click', () => {
+    fx.showArchivist({ message: '«أحياناً، تكون الحقيقة مخفية أمام عينيك.»', voiceKey: 'archivist_hidden_truth' });
+    logEvent('ظهور أمين الأرشيف — المشهد الثاني');
+  });
+</script>
+</body>
+</html>

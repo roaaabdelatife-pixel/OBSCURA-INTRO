@@ -1,0 +1,380 @@
+/* ============================================================================
+   OBSCURA — Audio & Cinematic Visual Effects Stylesheet
+   Palette matched 1:1 with OBSCURA Brand Guide (#09111D, #111D2B, #D6AC66, #F5E8CF)
+   Lightweight CSS animations for Balanced Effects Intensity + Mobile Responsive
+   ============================================================================ */
+
+:root {
+  --ob-bg: #09111D;
+  --ob-surface: #111D2B;
+  --ob-surface-raised: #1B2B37;
+  --ob-border: #344454;
+  --ob-accent: #D6AC66;
+  --ob-accent-hover: #E7C383;
+  --ob-text: #F5E8CF;
+  --ob-muted: #A5B1BE;
+  --ob-success: #79CBA8;
+  --ob-danger: #E77C80;
+  --ob-font-serif: Georgia, "Times New Roman", serif;
+  --ob-font-ar: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* ==================== 1. FLICKERING DESK LAMP ==================== */
+.ob-desk-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 172, 102, 0.28);
+  background: #060B13;
+}
+.ob-desk-stage__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 160ms ease;
+}
+.ob-desk-stage__lamp-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 62% at 22% 24%, rgba(241, 210, 146, 0.24) 0%, rgba(214, 172, 102, 0.06) 44%, rgba(5, 9, 16, 0.55) 100%);
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+.ob-desk-stage.is-lamp-flickering .ob-desk-stage__img {
+  animation: obLampDeskDip 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.ob-desk-stage.is-lamp-flickering .ob-desk-stage__lamp-glow {
+  animation: obLampGlowFlicker 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes obLampDeskDip {
+  0%   { filter: brightness(1.00); }
+  12%  { filter: brightness(0.68); }
+  18%  { filter: brightness(0.95); }
+  30%  { filter: brightness(0.46); }
+  38%  { filter: brightness(0.76); }
+  46%  { filter: brightness(0.55); }
+  62%  { filter: brightness(0.88); }
+  78%  { filter: brightness(0.96); }
+  100% { filter: brightness(1.00); }
+}
+@keyframes obLampGlowFlicker {
+  0%   { opacity: 1.00; }
+  12%  { opacity: 0.35; }
+  18%  { opacity: 0.90; }
+  30%  { opacity: 0.14; }
+  38%  { opacity: 0.65; }
+  46%  { opacity: 0.28; }
+  62%  { opacity: 0.82; }
+  100% { opacity: 1.00; }
+}
+
+/* ==================== 2. GRADUAL TEXT APPEARANCE ==================== */
+.ob-secret-doc {
+  position: relative;
+  background: linear-gradient(155deg, rgba(28, 39, 52, 0.92) 0%, rgba(14, 22, 34, 0.96) 100%);
+  border: 1px solid rgba(214, 172, 102, 0.36);
+  border-radius: 12px;
+  padding: 26px 28px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 36px rgba(214, 172, 102, 0.05);
+}
+.ob-secret-doc__meta {
+  font-family: var(--ob-font-serif);
+  font-size: 11px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: rgba(214, 172, 102, 0.78);
+  margin-bottom: 14px;
+}
+.ob-secret-doc__body {
+  font-family: var(--ob-font-ar);
+  font-size: 1.18rem;
+  line-height: 1.95;
+  color: var(--ob-text);
+  min-height: 108px;
+  white-space: pre-wrap;
+}
+.ob-typing-cursor {
+  display: inline-block;
+  width: 2.5px;
+  height: 1.05em;
+  background: var(--ob-accent-hover);
+  box-shadow: 0 0 10px rgba(231, 195, 131, 0.85);
+  margin-inline-start: 4px;
+  vertical-align: -0.15em;
+  animation: obCursorBlink 0.75s steps(2, start) infinite;
+}
+@keyframes obCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+/* ==================== 3. EVIDENCE DISCOVERY MOMENT ==================== */
+.ob-fx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 9, 16, 0.84);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+.ob-fx-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ob-discovery-card {
+  position: relative;
+  width: min(560px, 94vw);
+  border-radius: 16px;
+  border: 1.5px solid rgba(214, 172, 102, 0.55);
+  background: radial-gradient(ellipse 80% 70% at 50% 22%, rgba(214, 172, 102, 0.14) 0%, rgba(17, 29, 43, 0.97) 58%, rgba(9, 17, 29, 0.99) 100%);
+  padding: 32px 28px 26px;
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(214, 172, 102, 0.22);
+  transform: scale(0.88) translateY(16px);
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ob-fx-overlay.is-open .ob-discovery-card {
+  transform: scale(1) translateY(0);
+}
+.ob-discovery-card.is-important {
+  border-color: #E7C383;
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.88), 0 0 65px rgba(214, 172, 102, 0.38);
+}
+.ob-discovery-card__badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 172, 102, 0.55);
+  background: rgba(214, 172, 102, 0.14);
+  color: var(--ob-accent-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 18px;
+}
+.ob-discovery-card__visual {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(214, 172, 102, 0.20) 0%, rgba(9, 17, 29, 0.85) 72%);
+  border: 1px solid rgba(214, 172, 102, 0.35);
+  overflow: hidden;
+}
+.ob-discovery-card__visual img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75));
+  animation: obEvidenceZoom 3.6s ease-out forwards;
+}
+@keyframes obEvidenceZoom {
+  0%   { transform: scale(0.86); }
+  100% { transform: scale(1.06); }
+}
+.ob-discovery-card__title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ob-text);
+  margin-bottom: 10px;
+}
+.ob-discovery-card__desc {
+  font-size: 0.98rem;
+  color: var(--ob-muted);
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+/* ==================== 4. CASE STAMP (CASE CLOSED) ==================== */
+.ob-stamp-stage {
+  position: relative;
+  width: min(620px, 94vw);
+  text-align: center;
+}
+.ob-stamp-stage.is-shaking {
+  animation: obDeskMicroShake 260ms ease-out;
+}
+@keyframes obDeskMicroShake {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-5px, 4px); }
+  45%  { transform: translate(4px, -4px); }
+  70%  { transform: translate(-3px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+.ob-stamp-dossier {
+  position: relative;
+  width: 260px;
+  height: 335px;
+  margin: 0 auto 22px;
+  opacity: 0;
+  transform: translateY(34px) rotate(6deg);
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+.ob-stamp-dossier.is-visible {
+  opacity: 1;
+  transform: translateY(0) rotate(-2deg);
+}
+.ob-stamp-dossier img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.85));
+}
+.ob-stamp-seal {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 235px;
+  margin-left: -117.5px;
+  margin-top: -42px;
+  padding: 12px 14px;
+  border: 3.5px solid #D6AC66;
+  border-radius: 6px;
+  background: rgba(15, 11, 6, 0.56);
+  box-shadow: 0 0 0 2px rgba(214, 172, 102, 0.35), 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 30px rgba(214, 172, 102, 0.32);
+  opacity: 0;
+  transform: rotate(-7deg) scale(1.85);
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease;
+}
+.ob-stamp-seal.is-stamped {
+  opacity: 1;
+  transform: rotate(-7deg) scale(1);
+}
+.ob-stamp-seal__main {
+  font-family: var(--ob-font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #F7DFA0;
+}
+.ob-stamp-seal__ar {
+  font-size: 0.85rem;
+  color: #E7C383;
+  margin-top: 2px;
+}
+.ob-stamp-summary {
+  background: rgba(17, 29, 43, 0.95);
+  border: 1px solid rgba(214, 172, 102, 0.36);
+  border-radius: 12px;
+  padding: 18px 22px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+.ob-stamp-summary.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==================== 5 & 6. VIDEO & ARCHIVIST OVERLAYS ==================== */
+.ob-cinema-modal {
+  position: relative;
+  width: min(960px, 95vw);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 172, 102, 0.42);
+  background: #04080F;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+}
+.ob-cinema-modal video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.ob-skip-btn {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 10;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(214, 172, 102, 0.65);
+  background: rgba(9, 17, 29, 0.82);
+  color: var(--ob-text);
+  font-family: var(--ob-font-ar);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.ob-skip-btn:hover {
+  background: rgba(214, 172, 102, 0.22);
+  border-color: var(--ob-accent-hover);
+}
+
+.ob-archivist-stage {
+  position: relative;
+  width: min(860px, 95vw);
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 172, 102, 0.42);
+  background: #04080F;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.92);
+}
+.ob-archivist-stage__bg {
+  position: absolute;
+  inset: -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  object-fit: cover;
+  filter: brightness(0.85) contrast(1.08);
+  animation: obArchivistPan 7.5s ease-out forwards;
+}
+@keyframes obArchivistPan {
+  0%   { transform: scale(1.08); }
+  100% { transform: scale(1.00); }
+}
+.ob-archivist-stage__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(4, 8, 15, 0.95) 0%, rgba(9, 17, 29, 0.45) 45%, rgba(4, 8, 15, 0.65) 100%);
+}
+.ob-archivist-stage__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  text-align: center;
+  padding: 0 36px;
+}
+.ob-archivist-stage__role {
+  font-family: var(--ob-font-serif);
+  font-size: 0.78rem;
+  letter-spacing: 4px;
+  color: var(--ob-accent);
+  margin-bottom: 10px;
+}
+.ob-archivist-stage__line {
+  font-family: var(--ob-font-ar);
+  font-size: clamp(1.2rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  color: var(--ob-text);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+}
+
+/* ==================== REDUCED MOTION COMPLIANCE ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .ob-desk-stage.is-lamp-flickering .ob-desk-stage__img,
+  .ob-desk-stage.is-lamp-flickering .ob-desk-stage__lamp-glow,
+  .ob-discovery-card__visual img,
+  .ob-stamp-stage.is-shaking,
+  .ob-archivist-stage__bg {
+    animation: none !important;
+  }
+}
