@@ -65,6 +65,7 @@
 ### 07 — Case Introductions (`07_Case_Intros/`)
 مقدمات سينمائية صامتة (8 ثوانٍ، `1920×1080` `16:9`، بدون مسار صوتي) لكل قضية:
 - `OBS-H04_The_Thirteenth_File_Intro.mp4` (`8.0s` — صامت) — مقدمة قضية **OBS-H04: The Thirteenth File / الملف الثالث عشر**.
+- `OBS-M01_The_Forged_Signature_Intro.mp4` (`8.0s` — صامت) — مقدمة قضية **OBS-M01: The Forged Signature / التوقيع المزور**.
 
 ---
 
